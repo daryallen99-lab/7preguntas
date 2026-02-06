@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego de la Fortuna</title>
+
+<style>
+    body{
+        margin:0;
+        font-family: Arial, sans-serif;
+        background: radial-gradient(circle, #111, #000);
+        color:white;
+        text-align:center;
+    }
+    h1{
+        font-size:40px;
+        margin-top:20px;
+        color:#00ffcc;
+        text-shadow:0 0 15px #00ffcc;
+    }
+    .info{
+        font-size:18px;
+        margin:10px auto;
+        max-width:700px;
+        padding:15px;
+        border:2px solid #00ffcc;
+        border-radius:15px;
+        background:rgba(0,0,0,0.6);
+        box-shadow:0 0 20px #00ffcc;
+    }
+    button{
+        padding:15px 25px;
+        margin:10px;
+        font-size:18px;
+        border:none;
+        border-radius:12px;
+        cursor:pointer;
+        background:#00ffcc;
+        color:black;
+        font-weight:bold;
+        box-shadow:0 0 15px #00ffcc;
+        transition:0.2s;
+    }
+    button:hover{
+        transform:scale(1.05);
+    }
+    .grid{
+        display:grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap:12px;
+        max-width:800px;
+        margin:20px auto;
+    }
+    .card{
+        padding:20px;
+        border-radius:15px;
+        background:linear-gradient(145deg,#222,#111);
+        border:2px solid #ff00ff;
+        box-shadow:0 0 15px #ff00ff;
+        cursor:pointer;
+        font-size:16px;
+        font-weight:bold;
+        transition:0.3s;
+    }
+    .card:hover{
+        transform:scale(1.05);
+    }
+    #mensaje{
+        font-size:22px;
+        margin-top:20px;
+        font-weight:bold;
+        color:yellow;
+        text-shadow:0 0 10px yellow;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🎰 JUEGO DE LA FORTUNA 🎰</h1>
+
+<div class="info">
+    <p>🔥 Bienvenido al reto secreto del casino online.</p>
+    <p><b>Valor de participación:</b> 200 CUP</p>
+    <p><b>Premio del sorteo:</b> 10,000 CUP</p>
+    <p>Para jugar necesitas pasar una trivia difícil y luego ingresar tu <b>código de acceso</b>.</p>
+</div>
+
+<button onclick="iniciarJuego()">🎮 QUIERO JUGAR</button>
+
+<div id="juego" style="display:none;">
+    <h2>Elige una carta misteriosa...</h2>
+    <div class="grid" id="cartas"></div>
+</div>
+
+<div id="mensaje"></div>
+
+<button id="whatsappBtn" style="display:none;"></button>
+
+<button id="nuevoBtn" style="display:none;" onclick="jugarDeNuevo()">
+    🔁 QUIERO JUGAR DE NUEVO
+</button>
+
+<script>
+/* ================================
+   50 CÓDIGOS DE ACCESO FIJOS
+================================ */
+let codigosAcceso = [
+ "A1B2","C3D4","E5F6","G7H8","J9K1",
+ "L2M3","N4P5","Q6R7","S8T9","U1V2",
+ "W3X4","Y5Z6","B7C8","D9E1","F2G3",
+ "H4J5","K6L7","M8N9","P1Q2","R3S4",
+ "T5U6","V7W8","X9Y1","Z2A3","C4D5",
+ "E6F7","G8H9","J1K2","L3M4","N5P6",
+ "Q7R8","S9T1","U2V3","W4X5","Y6Z7",
+ "A8B9","C1D2","E3F4","G5H6","J7K8",
+ "L9M1","N2P3","Q4R5","S6T7","U8V9",
+ "W1X2","Y3Z4","A5B6","C7D8","E9F1"
+];
+
+/* ================================
+   200 CÓDIGOS FINALES
+================================ */
+let codigosFinales = [];
+for(let i=1;i<=200;i++){
+    codigosFinales.push("PREMIO-"+String(i).padStart(4,"0"));
+}
+
+let cartaGanadora = Math.floor(Math.random()*36);
+
+/* ================================
+   INICIO DEL JUEGO
+================================ */
+function iniciarJuego(){
+
+    // TRIVIA DIFÍCIL
+    let respuesta = prompt("🧠 Pregunta difícil:\n¿Cuál es el único planeta del sistema solar que gira de lado (rotación inclinada casi 90°)?");
+
+    if(respuesta==null) return;
+
+    respuesta = respuesta.toLowerCase().trim();
+
+    if(respuesta !== "urano"){
+        alert("❌ Respuesta incorrecta. Has perdido tu turno.");
+        return;
+    }
+
+    // CÓDIGO DE ACCESO
+    let codigo = prompt("✅ Correcto!\nAhora introduce tu código de acceso:");
+
+    if(!codigosAcceso.includes(codigo)){
+        alert("❌ Código inválido. No puedes jugar.");
+        return;
+    }
+
+    document.getElementById("juego").style.display="block";
+    generarCartas();
+}
+
+function generarCartas(){
+    let contenedor = document.getElementById("cartas");
+    contenedor.innerHTML="";
+
+    for(let i=0;i<36;i++){
+        let div = document.createElement("div");
+        div.className="card";
+        div.innerText="🎴 Carta " + (i+1);
+
+        div.onclick = function(){
+            seleccionarCarta(i);
+        };
+
+        contenedor.appendChild(div);
+    }
+}
+
+function seleccionarCarta(num){
+    document.getElementById("mensaje").innerText="";
+
+    if(num===cartaGanadora){
+
+        let codigoFinal = codigosFinales[Math.floor(Math.random()*codigosFinales.length)];
+
+        document.getElementById("mensaje").innerText =
+            "🎉 FELICIDADES! Descubriste el código secreto: " + codigoFinal;
+
+        let whatsapp = document.getElementById("whatsappBtn");
+        whatsapp.style.display="inline-block";
+        whatsapp.innerText="📲 Reclamar premio por WhatsApp";
+        whatsapp.onclick=function(){
+            window.open("https://wa.me/58752291?text=He%20ganado%20el%20premio%20y%20mi%20codigo%20es%20"+codigoFinal);
+        };
+
+    } else {
+        document.getElementById("mensaje").innerText =
+            "❌ LO SIENTO, HAS TENIDO MALA SUERTE. PUEDES INTENTARLO DE NUEVO.";
+
+        document.getElementById("nuevoBtn").style.display="inline-block";
+    }
+}
+
+function jugarDeNuevo(){
+    window.open("https://wa.me/58752291?text=Hola%20quiero%20jugar%20de%20nuevo");
+}
+</script>
+
+</body>
+</html>
